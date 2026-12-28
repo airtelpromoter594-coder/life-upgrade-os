@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Life Upgrade OS</title>
+<style>
+:root{--bg:#101827;--panel:#1c293b;--muted:#9baabd;--text:#f4f7fb;--accent:#60d6a3;--red:#ff7777;--line:#344258}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
+header{padding:22px 17px 15px;background:#0b1220;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:11px;background:#0b1220;position:sticky;top:76px;z-index:5}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 13px;border-radius:10px}
+nav button.active{background:var(--accent);color:#10251d;border-color:var(--accent);font-weight:bold}
+main{padding:15px;max-width:750px;margin:auto}
+section{display:none}
+section.active{display:block}
+h2{font-size:20px;margin:8px 0 15px}
+h3{font-size:16px;margin:5px 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:13px}
+.muted{color:var(--muted);font-size:13px}
+.big{font-size:27px;font-weight:bold;margin:8px 0}
+.progress{height:9px;background:#344258;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;background:var(--accent);width:0}
+.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border:0}
+.task input{width:20px;height:20px;accent-color:var(--accent)}
+.task label{flex:1}
+.task small{display:block;color:var(--muted);margin-top:4px}
+.done label{text-decoration:line-through;color:var(--muted)}
+input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#111c2b;color:var(--text);margin:6px 0 12px;font-size:15px}
+button.action{border:0;border-radius:9px;background:var(--accent);color:#10251d;padding:12px 15px;font-weight:bold;margin:4px 3px 4px 0}
+button.secondary{background:#344258;color:white}
+button.danger{background:#713b45;color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#111c2b;padding:12px;border-radius:10px}
+.stat strong{display:block;font-size:20px;margin-top:5px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1;min-width:0}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>Life Upgrade OS</h1>
+<p>Build discipline. Improve health. Control money. Upgrade your life.</p>
+</header>
+<nav id="nav">
+<button class="active" data-tab="home">Home</button>
+<button data-tab="daily">Daily</button>
+<button data-tab="money">Money</button>
+<button data-tab="health">Health</button>
+<button data-tab="growth">Growth</button>
+<button data-tab="review">Review</button>
+<button data-tab="settings">Settings</button>
+</nav>
+<main>
+<section id="home" class="active">
+<h2>Today's dashboard</h2>
+<div class="card">
+<div class="muted" id="today"></div>
+<div class="big" id="percent">0% complete</div>
+<div class="progress"><span id="bar"></span></div>
+<div class="muted" id="taskCount">0 of 0 tasks completed</div>
+</div>
+<div class="grid">
+<div class="stat"><span class="muted">Today's income</span><strong id="homeIncome">₹0</strong></div>
+<div class="stat"><span class="muted">Today's exercise</span><strong id="homeExercise">0 min</strong></div>
+</div>
+<div class="card">
+<h3>Today's priorities</h3>
+<div id="homeTasks"></div>
+<button class="action" onclick="showTab('daily')">Open daily plan</button>
+</div>
+<div class="card">
+<h3>Financial reality check</h3>
+<p class="muted">Your previously reported monthly figures: ₹10,000 remaining after auto costs and ₹11,500 EMI.</p>
+<div class="big" style="color:var(--red)">₹1,500 short</div>
+<p class="muted">Track actual figures before assuming you can save. This is a warning based on your earlier estimate, not a live calculation.</p>
+</div>
+</section>
+
+<section id="daily">
+<h2>Daily checklist</h2>
+<div class="card">
+<p class="muted">Mark each task when completed. Unfinished tasks can be marked missed at night.</p>
+<div id="dailyTasks"></div>
+<button class="action" onclick="resetDay()">Start today's checklist</button>
+<button class="action secondary" onclick="markMissed()">Mark remaining as missed</button>
+</div>
+<div class="card">
+<h3>Add your own task</h3>
+<input id="newTask" placeholder="Example: 20 minutes English practice">
+<div class="row">
+<input id="newTime" type="time" value="19:00">
+<button class="action" onclick="addTask()">Add task</button>
+</div>
+</div>
+<div class="card">
+<h3>Reminder</h3>
+<p class="muted">Reminders can appear while this app is open. Browser and Android restrictions may prevent alerts when it is closed.</p>
+<div id="reminderStatus" class="muted">No reminder scheduled.</div>
+<button class="action" onclick="enableNotifications()">Enable notifications</button>
+</div>
+</section>
+
+<section id="money">
+<h2>Money tracker</h2>
+<div class="card">
+<h3>Record today's auto income</h3>
+<label class="muted">Gross fares (₹)</label>
+<input id="fares" type="number" min="0" placeholder="700">
+<label class="muted">Fuel (₹)</label>
+<input id="fuel" type="number" min="0" placeholder="200">
+<label class="muted">Other vehicle expenses (₹)</label>
+<input id="vehicleCost" type="number" min="0" placeholder="0">
+<label class="muted">Personal spending (₹)</label>
+<input id="personalCost" type="number" min="0" placeholder="0">
+<button class="action" onclick="saveMoney()">Save today's record</button>
+</div>
+<div class="card">
+<h3>Today's result</h3>
+<div class="big" id="netToday">₹0</div>
+<p class="muted">Income minus fuel, other vehicle costs and personal spending. EMI is tracked separately.</p>
+</div>
+<div class="card">
+<h3>Monthly overview</h3>
+<div id="moneySummary"></div>
+<hr>
+<label class="muted">Monthly auto EMI (₹)</label>
+<input id="emi" type="number" value="11500">
+<button class="action" onclick="saveEmi()">Save EMI</button>
+</div>
+<div class="card">
+<h3>Recent records</h3>
+<div id="moneyHistory" class="muted"></div>
+</div>
+</section>
+
+<section id="health">
+<h2>Health and fitness</h2>
+<div class="card">
+<h3>Beginner workout</h3>
+<p class="muted">Three days a week. Start gently and stop if you feel pain, dizziness or unusual breathlessness.</p>
+<div id="workoutList"></div>
+<button class="action" onclick="logWorkout()">Log today's workout</button>
+<p class="muted" id="workoutTotal"></p>
+</div>
+<div class="card">
+<h3>Health habits</h3>
+<div id="healthHabits"></div>
+</div>
+<div class="card">
+<h3>Sleep record</h3>
+<label class="muted">Hours slept last night</label>
+<input id="sleepHours" type="number" min="0" max="24" step=".5" placeholder="7.5">
+<button class="action" onclick="saveSleep()">Save sleep</button>
+<p id="sleepResult" class="muted"></p>
+</div>
+</section>
+
+<section id="growth">
+<h2>Education and skill growth</h2>
+<div class="card">
+<h3>Intermediate education</h3>
+<p class="muted">Main priority: verify a recognised open Intermediate admission route and study consistently.</p>
+<div id="educationList"></div>
+</div>
+<div class="card">
+<h3>One main skill — 90 days</h3>
+<p class="muted">Choose one employable skill. Avoid starting five projects at once.</p>
+<input id="skillName" placeholder="Your chosen skill">
+<input id="skillMinutes" type="number" min="0" placeholder="Minutes practised today">
+<button class="action" onclick="saveSkill()">Save skill session</button>
+<p id="skillResult" class="muted"></p>
+</div>
+<div class="card">
+<h3>English and communication</h3>
+<p class="muted">Practise speaking aloud, learn useful words and record a short voice note.</p>
+<button class="action" onclick="logEnglish()">Log 15-minute practice</button>
+<p id="englishTotal" class="muted"></p>
+</div>
+<div class="card">
+<h3>Phone control</h3>
+<p class="muted">No reels for the first 30 minutes after waking. Keep the phone away during study and exercise. Avoid scrolling in bed.</p>
+<label class="muted">Today's recreational screen time (minutes)</label>
+<input id="screenTime" type="number" min="0" placeholder="60">
+<button class="action" onclick="saveScreen()">Save screen time</button>
+<p id="screenResult" class="muted"></p>
+</div>
+</section>
+
+<section id="review">
+<h2>Weekly and monthly review</h2>
+<div class="card">
+<h3>Weekly targets</h3>
+<div id="weeklyTargets"></div>
+</div>
+<div class="card">
+<h3>Weekly review</h3>
+<textarea id="weekWins" rows="3" placeholder="What did I complete this week?"></textarea>
+<textarea id="weekProblems" rows="3" placeholder="What went wrong? Be honest."></textarea>
+<textarea id="weekNext" rows="3" placeholder="What will I change next week?"></textarea>
+<button class="action" onclick="saveReview()">Save weekly review</button>
+<p id="reviewStatus" class="muted"></p>
+</div>
+<div class="card">
+<h3>12-month direction</h3>
+<ol class="muted">
+<li>Months 1–3: understand money, fix the EMI gap, improve sleep and phone habits, verify Intermediate admission.</li>
+<li>Months 4–6: study consistently, practise one skill and improve English.</li>
+<li>Months 7–9: build practical skill output and test one low-cost opportunity only if finances allow.</li>
+<li>Months 10–12: review health, education, skills and finances; plan the next year.</li>
+</ol>
+<p class="muted">Mobile repair, business, farming, dairy, land and a house are longer-term goals. Build them in sequence, not all at once.</p>
+</div>
+</section>
+
+<section id="settings">
+<h2>Settings and backup</h2>
+<div class="card">
+<h3>Backup your records</h3>
+<p class="muted">Your records are saved in this browser on this device. Export a backup regularly.</p>
+<button class="action" onclick="exportData()">Export backup</button>
+<label class="muted">Restore from a previous backup</label>
+<input type="file" id="importFile" accept=".json,application/json">
+<button class="action secondary" onclick="importData()">Import backup</button>
+</div>
+<div class="card">
+<h3>Reset app data</h3>
+<p class="muted">This permanently clears records stored in this browser. Export a backup first.</p>
+<button class="action danger" onclick="clearData()">Delete all app data</button>
+</div>
+<div class="card">
+<p class="muted">Life Upgrade OS — personal planner. Not a medical or financial adviser. Check important decisions using official sources and qualified professionals.</p>
+</div>
+</section>
+</main>
+<footer>Small actions. Consistent progress. One day at a time.</footer>
+
+<script>
+const KEY="lifeUpgradeOS_v1";
+const defaults=[
+["Wake up and get ready","05:45"],["Exercise or walk","06:00"],
+["Record auto income and expenses","12:30"],["Study Intermediate","14:00"],
+["Practise main skill","16:00"],["English / communication","18:00"],
+["Control reels and scrolling","20:00"],["Plan tomorrow and sleep on time","21:30"]
+];
+let data=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{tasks:{},custom:[],money:[],workouts:[],education:{},reviews:{},emi:11500}}catch(e){return {tasks:{},custom:[],money:[],workouts:[],education:{},reviews:{},emi:11500}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function dateKey(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayTasks(){return defaults.concat(data.custom||[])}
+function taskState(i){return data.tasks[dateKey()]?.[i]||"pending"}
+function setTask(i,v){if(!data.tasks[dateKey()])data.tasks[dateKey()]={};data.tasks[dateKey()][i]=v;save()}
+function showTab(id){document.querySelectorAll("main section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+function taskHTML(list,clickable=true){return list.map((t,i)=>{let s=taskState(i);return `<div class="task ${s==="done"?"done":""}"><input type="checkbox" ${s==="done"?"checked":""} ${clickable?"onchange=\"setTask("+i+",this.checked?'done':'pending')\"":"disabled"}><label>${escapeHTML(t[0])}<small>${escapeHTML(t[1]||"")}${s==="missed"?" • MISSED":""}</small></label><span class="muted">${s==="done"?"✓":s==="missed"?"🚫":"—"}</span></div>`}).join("")}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addTask(){let n=document.getElementById("newTask").value.trim(),t=document.getElementById("newTime").value;if(!n)return alert("Enter a task first.");data.custom.push([n,t]);document.getElementById("newTask").value="";save()}
+function markMissed(){if(!data.tasks[dateKey()])data.tasks[dateKey()]={};todayTasks().forEach((t,i)=>{if(!data.tasks[dateKey()][i])data.tasks[dateKey()][i]="missed"});save()}
+function resetDay(){if(confirm("Clear today's checklist and start again?")){delete data.tasks[dateKey()];save()}}
+function addTaskProgress(){let a=todayTasks(),done=a.filter((t,i)=>taskState(i)==="done").length,p=Math.round(done/a.length*100);document.getElementById("percent").textContent=p+"% complete";document.getElementById("bar").style.width=p+"%";document.getElementById("taskCount").textContent=done+" of "+a.length+" tasks completed"}
+function render(){
+let a=todayTasks();document.getElementById("today").textContent=new Date().toDateString();addTaskProgress();
+document.getElementById("dailyTasks").innerHTML=taskHTML(a);
+document.getElementById("homeTasks").innerHTML=taskHTML(a.slice(0,5));
+let todayMoney=data.money.filter(x=>x.date===dateKey());document.getElementById("homeIncome").textContent="₹"+todayMoney.reduce((s,x)=>s+x.fares,0);
+document.getElementById("homeExercise").textContent=(data.workouts.filter(x=>x.date===dateKey()).reduce((s,x)=>s+x.minutes,0))+" min";
+document.getElementById("workoutList").innerHTML=["Squats — 2 sets of 8","Wall or incline push-ups — 2 sets of 8","Glute bridges — 2 sets of 10","Backpack rows — 2 sets of 8","Easy plank — 2 short holds"].map(x=>`<div class="task">${x}</div>`).join("");
+document.getElementById("healthHabits").innerHTML=["Drink water regularly","Eat regular balanced meals","Walk or do gentle mobility","Keep a consistent sleep schedule"].map(x=>`<div class="task">${x}</div>`).join("");
+document.getElementById("educationList").innerHTML=["Check recognised open-school admission","Confirm subjects, fees and exam dates","Complete one focused study session","Revise what I studied"].map((x,i)=>`<div class="task"><input type="checkbox" ${data.education[i]?"checked":""} onchange="data.education[${i}]=this.checked;save()"><label>${x}</label></div>`).join("");
+let m=data.money.filter(x=>x.date.startsWith(dateKey().slice(0,7))),sum=(k)=>m.reduce((s,x)=>s+x[k],0),net=sum("fares")-sum("fuel")-sum("vehicle")-sum("personal");
+document.getElementById("moneySummary").innerHTML=`Gross fares: ₹${sum("fares")}<br>Fuel: ₹${sum("fuel")}<br>Other vehicle costs: ₹${sum("vehicle")}<br>Personal spending: ₹${sum("personal")}<hr><b>Net before EMI: ₹${net}</b><br>EMI: ₹${data.emi||0}<br><b>After EMI: ₹${net-(data.emi||0)}</b>`;
+document.getElementById("emi").value=data.emi||11500;
+document.getElementById("moneyHistory").innerHTML=data.money.slice(-7).reverse().map(x=>`${x.date}: fares ₹${x.fares}, costs ₹${x.fuel+x.vehicle+x.personal}`).join("<br>")||"No records yet.";
+document.getElementById("netToday").textContent="₹"+todayMoney.reduce((s,x)=>s+x.fares-x.fuel-x.vehicle-x.personal,0);
+document.getElementById("workoutTotal").textContent="Total logged workout: "+data.workouts.reduce((s,x)=>s+x.minutes,0)+" minutes";
+document.getElementById("weeklyTargets").innerHTML=["5 study sessions","4 skill practice sessions","3 workouts","5 English practice sessions","Daily workday money records","5 days following phone limits"].map(x=>`<div class="task">${x}</div>`).join("");
+document.getElementById("skillName").value=data.skillName||"";
+document.getElementById("skillResult").textContent="Total skill practice: "+(data.skillTotal||0)+" minutes";
+document.getElementById("englishTotal").textContent="English sessions logged: "+(data.english||0);
+}
+function saveMoney(){let n=id=>Math.max(0,Number(document.getElementById(id).value)||0);data.money.push({date:dateKey(),fares:n("fares"),fuel:n("fuel"),vehicle:n("vehicleCost"),personal:n("personalCost")});["fares","fuel","vehicleCost","personalCost"].forEach(id=>document.getElementById(id).value="");save();alert("Money record saved.")}
+function saveEmi(){data.emi=Math.max(0,Number(document.getElementById("emi").value)||0);save()}
+function logWorkout(){let m=Number(prompt("How many minutes did you exercise?", "20"));if(m>0){data.workouts.push({date:dateKey(),minutes:m});save()}}
+function saveSleep(){let n=Number(document.getElementById("sleepHours").value);if(n<0||n>24)return alert("Enter a valid number of hours.");data.sleep=data.sleep||{};data.sleep[dateKey()]=n;document.getElementById("sleepResult").textContent="Saved: "+n+" hours.";save()}
+function saveSkill(){let n=Number(document.getElementById("skillMinutes").value)||0;data.skillName=document.getElementById("skillName").value;data.skillTotal=(data.skillTotal||0)+Math.max(0,n);document.getElementById("skillMinutes").value="";save()}
+function logEnglish(){data.english=(data.english||0)+1;save()}
+function saveScreen(){let n=Number(document.getElementById("screenTime").value)||0;data.screen=data.screen||{};data.screen[dateKey()]=n;document.getElementById("screenResult").textContent="Saved: "+n+" minutes.";save()}
+function saveReview(){data.reviews[dateKey()]={wins:document.getElementById("weekWins").value,problems:document.getElementById("weekProblems").value,next:document.getElementById("weekNext").value};document.getElementById("reviewStatus").textContent="Review saved on this device.";save()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="life-upgrade-backup.json";a.click();URL.revokeObjectURL(url)}
+function importData(){let f=document.getElementById("importFile").files[0];if(!f)return alert("Choose a backup file.");let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||typeof d!=="object")throw Error();if(confirm("Replace current app records with this backup?")){data=d;save();alert("Backup restored.")}}catch(e){alert("That backup file is invalid.")}};r.readAsText(f)}
+function clearData(){if(confirm("Delete ALL saved records from this browser? This cannot be undone.")){localStorage.removeItem(KEY);data=load();render();alert("App data cleared.")}}
+async function enableNotifications(){if(!("Notification"in window)){alert("Notifications are not supported by this browser.");return}let p=await Notification.requestPermission();document.getElementById("reminderStatus").textContent=p==="granted"?"Notifications allowed. Keep the app open for reminders.":"Notifications not enabled."}
+function checkReminders(){if(!("Notification"in window)||Notification.permission!=="granted")return;let now=new Date(),hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");todayTasks().forEach((t,i)=>{if(t[1]===hm&&taskState(i)==="pending"){let k=dateKey()+"-"+i;if(sessionStorage.getItem(k)!=="sent"){new Notification("Life Upgrade OS",{body:t[0]});sessionStorage.setItem(k,"sent")}}})}
+setInterval(checkReminders,30000);
+render();
+</script>
+</body>
+</html>
