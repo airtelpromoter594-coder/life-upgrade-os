@@ -5,6 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
+  
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+  
 <title>Life Upgrade OS</title>
 <style>
 :root{--bg:#101827;--panel:#1c293b;--muted:#9baabd;--text:#f4f7fb;--accent:#60d6a3;--red:#ff7777;--line:#344258}
@@ -302,5 +307,15 @@ function checkReminders(){if(!("Notification"in window)||Notification.permission
 setInterval(checkReminders,30000);
 render();
 </script>
+  
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("Offline setup failed:", error));
+  });
+}
+</script>
+
 </body>
 </html>
